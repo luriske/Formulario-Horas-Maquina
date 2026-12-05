@@ -80,28 +80,31 @@
           <option value="HL635">HL635</option>
           <option value="PC210">PC210</option>
         </select></label>
-      <label class="ancho">Operador <input name="operador" list="operadores" maxlength="100" required></label>
-      <datalist id="operadores">
-        <option value="ARIEL CENTURION"></option>
-        <option value="CARLOS GIMENEZ"></option>
-        <option value="DAVID CABRERA"></option>
-        <option value="EDGAR ESPINOLA"></option>
-        <option value="EMILIANO FRANCO"></option>
-        <option value="FELIPE GONZALEZ"></option>
-        <option value="FLORENTIN RAMOS"></option>
-        <option value="GABRIEL VILLALBA"></option>
-        <option value="GILBERTO QUQUEJO"></option>
-        <option value="IDALINO"></option>
-        <option value="JOSE CAÑETE"></option>
-        <option value="JOSE PRIETO"></option>
-        <option value="MARIO CACERES"></option>
-        <option value="MILCIADES FRANCO"></option>
-        <option value="NELSON GIMENEZ"></option>
-        <option value="RAFAEL JUSTINO ESPINOZA"></option>
-        <option value="RAMON MENDOZA"></option>
-        <option value="RICHARD OJEDA"></option>
-        <option value="WILSON CENTURION"></option>
-      </datalist>
+      <label class="ancho">Operador
+        <select name="operador" required>
+          <option value="">Seleccione un operador…</option>
+        <option value="ARIEL CENTURION">ARIEL CENTURION</option>
+        <option value="CARLOS GIMENEZ">CARLOS GIMENEZ</option>
+        <option value="DAVID CABRERA">DAVID CABRERA</option>
+        <option value="EDGAR ESPINOLA">EDGAR ESPINOLA</option>
+        <option value="EMILIANO FRANCO">EMILIANO FRANCO</option>
+        <option value="FELIPE GONZALEZ">FELIPE GONZALEZ</option>
+        <option value="FLORENTIN RAMOS">FLORENTIN RAMOS</option>
+        <option value="GABRIEL VILLALBA">GABRIEL VILLALBA</option>
+        <option value="GILBERTO QUQUEJO">GILBERTO QUQUEJO</option>
+        <option value="IDALINO">IDALINO</option>
+        <option value="JOSE CAÑETE">JOSE CAÑETE</option>
+        <option value="JOSE PRIETO">JOSE PRIETO</option>
+        <option value="MARIO CACERES">MARIO CACERES</option>
+        <option value="MILCIADES FRANCO">MILCIADES FRANCO</option>
+        <option value="NELSON GIMENEZ">NELSON GIMENEZ</option>
+        <option value="RAFAEL JUSTINO ESPINOZA">RAFAEL JUSTINO ESPINOZA</option>
+        <option value="RAMON MENDOZA">RAMON MENDOZA</option>
+        <option value="RICHARD OJEDA">RICHARD OJEDA</option>
+        <option value="WILSON CENTURION">WILSON CENTURION</option>
+      
+        </select>
+      </label>
       <label class="ancho">Sector <select name="codigo_sector" required>
           <option value="">Seleccione…</option>
           <option value="1">CAIASA</option>
@@ -281,6 +284,9 @@ function renderizar() {
     editar.textContent = 'Editar';
     editar.onclick = () => {
       editando = item.id;
+      if (item.operador && !Array.from(campos.operador.options).some(opcion => opcion.value === item.operador)) {
+        campos.operador.add(new Option(item.operador, item.operador));
+      }
       for (const campo of campos) {
         if (campo.name && campo.name in item) campo.value = item[campo.name];
       }
@@ -343,6 +349,9 @@ async function sincronizar() {
   }
 }
 
+campos.boleta.addEventListener('input', () => {
+  campos.boleta.value = campos.boleta.value.replace(/[^0-9]/g, '');
+});
 form.addEventListener('input', mostrarHoras);
 form.addEventListener('submit', evento => {
   evento.preventDefault();
