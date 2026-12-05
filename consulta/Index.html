@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Consulta de partes diarios</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color:#183148; background:#f2f5f7; font:16px system-ui,sans-serif }
+  main { max-width:1060px; margin:auto; padding:24px 16px }
+  h1 { font-size:1.65rem; margin:0 0 18px }
+  form { display:flex; flex-wrap:wrap; align-items:end; gap:10px }
+  label { flex:1 1 155px; display:grid; gap:4px; font-size:.875rem }
+  input, select, button { font:inherit; padding:9px; min-height:44px; border:1px solid #9aaab9; border-radius:6px; color:inherit; background:white; width:100% }
+  button { width:auto; background:#163d59; color:white }
+  .tabla { overflow:auto; background:white; border-radius:8px }
+  table { width:100%; border-collapse:collapse }
+  th, td { text-align:left; padding:10px; border-bottom:1px solid #e4ebf0 }
+  th { white-space:nowrap; background:#e5edf4 }
+  td:nth-child(1), td:nth-child(2), td:last-child { white-space:nowrap }
+</style>
+<main>
+  <h1>Consulta de partes diarios</h1>
+  <form id="filtros">
+    <label>Fecha <input id="fecha" type="date"></label>
+    <label>Destino
+      <select id="destino">
+        <option value="">Todos</option>
+        <option>Caldera</option>
+        <option>Logística y Recepción</option>
+        <option>Embarque de Harina</option>
+      </select>
+    </label>
+    <label>Nº de boleta <input id="boleta" inputmode="numeric"></label>
+    <button type="button" id="actualizar">Actualizar</button>
+  </form>
+  <p id="estado" role="status"></p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th>Fecha</th><th>Boleta</th><th>Destino</th><th>Máquina</th>
+        <th>Operador</th><th>Sector</th><th>Trabajo</th><th>Horas</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+const filtros = document.querySelector('#filtros');
+const fecha = document.querySelector('#fecha');
+const destino = document.querySelector('#destino');
+const boleta = document.querySelector('#boleta');
+const estado = document.querySelector('#estado');
+const filas = document.querySelector('#filas');
+const actualizar = document.querySelector('#actualizar');
+let datos = [];
+
+function fechaISO(valor) {
+  const partes = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(valor);
+  return partes ? [partes[3], partes[2].padStart(2, '0'), partes[1].padStart(2, '0')].join('-') : valor;
+}
+
+function mostrar() {
+  const visibles = datos.filter(p => (!fecha.value || fechaISO(p.fecha) === fecha.value) &&
+    (!destino.value || p.destino === destino.value) &&
+    (!boleta.value || p.boleta.includes(boleta.value)));
+  filas.replaceChildren();
+  for (const parte of visibles) {
+    const fila = filas.insertRow();
+    for (const campo of ['fecha', 'boleta', 'destino', 'maquina', 'operador', 'sector', 'trabajo', 'horas']) {
+      fila.insertCell().textContent = parte[campo];
+    }
+  }
+  estado.textContent = visibles.length + (visibles.length === 1 ? ' parte' : ' partes');
+}
+
+function cargar() {
+  actualizar.disabled = true;
+  estado.textContent = 'Cargando…';
+  google.script.run.withSuccessHandler(registros => {
+    datos = registros;
+    actualizar.disabled = false;
+    mostrar();
+  }).withFailureHandler(() => {
+    actualizar.disabled = false;
+    estado.textContent = 'No se pudo actualizar. Verifique su acceso a la planilla de partes diarios.';
+  }).listarPartes();
+}
+
+filtros.addEventListener('submit', e => e.preventDefault());
+filtros.addEventListener('input', mostrar);
+actualizar.addEventListener('click', cargar);
+cargar();
+</script>
+</html>
